@@ -1,14 +1,42 @@
-#### Installing docker:
+## Installing docker:
+#### Ubuntu
 ```
 cd ~/docker
 curl -sSL https://get.docker.io/ubuntu/ | sudo sh
 ```
-#### Add your user to docker group:
+
+**Add your user to docker group:**
+```
 sudo usermod -G docker -a vagrant
+```
 Log out and log back in.
+
+#### OSX: boot2docker install + virtualbox additions support
+**Download and install**  
+Don't start the vm.  
+<http://docker.jgreat.me:8080/Boot2Docker-1.2.0.pkg>
+
+**Replace the boot2docker iso with the version that supports vbox guest additions**  
 ```
-OSX: boot2docker install + virtualbox additions support: jgreat.me - instructions
+cd ~/.boot2docker
+curl -O boot2docker.iso http://docker.jgreat.me:8080/boot2docker-v1.2.0-virtualbox-guest-additions-v4.3.14.iso
 ```
+
+**Mount /Users in VM**
+```
+VBoxManage sharedfolder add boot2docker-vm -name home -hostpath /Users
+```
+
+**Start VM:**
+```
+boot2docker up
+```
+
+**Check to See /Users is mounted:**
+```
+boot2docker ssh "ls /Users"
+```
+
 ## Starting an pre-made docker 
 #### Start mysql
 ```
@@ -23,9 +51,6 @@ docker.jgreat.me:5000/mysql
 #### Show running docker containers
 ```
 docker ps
-CONTAINER ID        IMAGE                                COMMAND                CREATED             STATUS              PORTS                    NAMES
-bd7d7e9c92c7        registry:0.8.1                       "/bin/sh -c 'exec do   28 hours ago        Up 16 seconds       0.0.0.0:5000->5000/tcp   registry                      
-7307657d671a        docker.jgreat.me:5000/mysql:latest   "/entrypoint.sh mysq   28 hours ago        Up 32 seconds       3306/tcp                 wp-mysql   
 ```
 
 #### Show full details for a container
@@ -40,9 +65,6 @@ docker stop wp-mysql
 #### Show stopped/exited containers
 ```
 docker ps -a
-CONTAINER ID        IMAGE                                COMMAND                CREATED             STATUS                      PORTS                    NAMES
-bd7d7e9c92c7        registry:0.8.1                       "/bin/sh -c 'exec do   28 hours ago        Up 2 minutes                0.0.0.0:5000->5000/tcp   registry
-7307657d671a        docker.jgreat.me:5000/mysql:latest   "/entrypoint.sh mysq   28 hours ago        Exited (0) 59 seconds ago                            wp-mysql
 ```
 #### Start a saved container
 ```
@@ -315,4 +337,3 @@ Deleted: 00f534926ee33d9c3b46157de9de081a6f0ebf9fafabb679d5f4fa0ea4c7cb46
 Deleted: 8ed955b5caa1af67a1d08a88e19c1c9b72967a800ed6cc62285f2a97ee4c292d
 Deleted: 70a06ea1c45a067981ace6f8c58aaabe6c10c55c5152039bdd7070574bdd42e6
 ```
-
