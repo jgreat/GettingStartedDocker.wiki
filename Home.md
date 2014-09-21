@@ -19,7 +19,7 @@ Don't start the vm.
 **Replace the boot2docker iso with the version that supports vbox guest additions**  
 ```
 cd ~/.boot2docker
-curl -O boot2docker.iso http://docker.jgreat.me:8080/boot2docker-v1.2.0-virtualbox-guest-additions-v4.3.14.iso
+wget -O boot2docker.iso http://docker.jgreat.me:8080/boot2docker-v1.2.0-virtualbox-guest-additions-v4.3.14.iso
 ```
 
 **Mount /Users in VM**
