@@ -37,6 +37,10 @@ boot2docker up
 boot2docker ssh "ls /Users"
 ```
 
+#### Windows
+Install file:
+<http://docker.jgreat.me:8080/docker-install.exe>
+
 ## Starting an pre-made docker 
 #### Start mysql
 ```
