@@ -11,35 +11,14 @@ sudo usermod -G docker -a vagrant
 ```
 Log out and log back in.
 
-#### OSX: boot2docker install + virtualbox additions support
-**Download and install**  
-Don't start the vm.  
-<http://docker.jgreat.me:8080/Boot2Docker-1.2.0.pkg>
+#### OSX:
+jgreat/osx-docker
 
-**Replace the boot2docker iso with the version that supports vbox guest additions**  
-```
-cd ~/.boot2docker
-wget -O boot2docker.iso http://docker.jgreat.me:8080/boot2docker-v1.2.0-virtualbox-guest-additions-v4.3.14.iso
-```
-
-**Mount /Users in VM**
-```
-VBoxManage sharedfolder add boot2docker-vm -name home -hostpath /Users
-```
-
-**Start VM:**
-```
-boot2docker up
-```
-
-**Check to See /Users is mounted:**
-```
-boot2docker ssh "ls /Users"
-```
 
 #### Windows
 Install file:
-<http://docker.jgreat.me:8080/docker-install.exe>
+TODO Install vagrant/ubuntu-vm
+
 
 ## Starting an pre-made docker 
 #### Start mysql
@@ -49,7 +28,9 @@ docker run -d --name wp-mysql \
 -e MYSQL_USER=wpuser \
 -e MYSQL_PASSWORD=wppass \
 -e MYSQL_ROOT_PASSWORD=rootpw \
-docker.jgreat.me:5000/mysql
+-p 172.17.42.1:3306:3306 \
+-v /data/mysql:/var/lib/mysql \
+mysql
 ```
 
 #### Show running docker containers
@@ -66,48 +47,25 @@ docker inspect wp-mysql
 ```
 docker stop wp-mysql
 ```
+
 #### Show stopped/exited containers
 ```
 docker ps -a
 ```
+
 #### Start a saved container
 ```
 docker start wp-mysql
 ```
+
 #### Show logs for running docker
 ```
 docker logs -f wp-mysql
 ```
+
 #### Grab ubuntu:14.04 
 ```
-docker pull docker.jgreat.me:5000/ubuntu:14.04
-```
-#### Run docker linked to mysql to show vars
-```
-docker run -it --rm \
---link wp-mysql:mysql \
-docker.jgreat.me:5000/ubuntu /bin/bash
-
-root@1c7a42f39ab6:/# env
-MYSQL_ENV_MYSQL_DATABASE=wp
-HOSTNAME=1c7a42f39ab6
-MYSQL_ENV_MYSQL_ROOT_PASSWORD=rootpw
-TERM=xterm
-MYSQL_PORT_3306_TCP_PORT=3306
-MYSQL_PORT_3306_TCP=tcp://172.17.0.44:3306
-MYSQL_ENV_MYSQL_USER=wpuser
-PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-PWD=/
-MYSQL_ENV_MYSQL_PASSWORD=wppass
-MYSQL_ENV_MYSQL_VERSION=5.6.20
-SHLVL=1
-HOME=/
-MYSQL_NAME=/agitated_shockley/mysql
-MYSQL_PORT_3306_TCP_PROTO=tcp
-MYSQL_PORT_3306_TCP_ADDR=172.17.0.44
-MYSQL_ENV_MYSQL_MAJOR=5.6
-MYSQL_PORT=tcp://172.17.0.44:3306
-_=/usr/bin/env
+docker pull ubuntu:14.04
 ```
 
 ## Lets setup wordpress 
@@ -115,8 +73,8 @@ _=/usr/bin/env
 ```
 mkdir -p ~/docker/wp
 cd ~/docker/wp
-wget http://docker.jgreat.me:8080/wordpress-3.9.2.zip
-unzip ./wordpress-3.9.2.zip
+wget -O wordpress.tar.gz https://wordpress.org/latest.tar.gz
+tar xvzf wordpress.tar.gz
 ```
 
 #### Edit wp-config.php and set database to use environmental variables
@@ -233,14 +191,16 @@ vi Dockerfile
 ```
 #Wordpress Apache Docker Image
 
-FROM docker.jgreat.me:5000/ubuntu:14.04
+FROM ubuntu:14.04
 MAINTAINER Jason Greathouse
 
 #install apache, php and mysql client
-RUN apt-get update && apt-get install -y php5 libapache2-mod-php5 php5-mysql php5-cli mysql-client 
+RUN apt-get update && \
+    apt-get install -y php5 libapache2-mod-php5 php5-mysql php5-cli mysql-client 
 
 #clean up apt files
-RUN apt-get clean && rm -rf /var/lib/apt/lists/*
+RUN apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
 
 #add wordpress files
 ADD . /var/www/wp
@@ -277,28 +237,18 @@ wp
 
 #### Find Vagrant ip and show wp
 
-## Development with docker
-#### Use --volume to mount your working directory on the host in the docker container
-```
-docker run -it --rm \
---link wp-mysql:mysql \
---publish 80:80 \
---volume ~/docker/wp:/var/www/wp \
-wp
-```
-
 ## Running in stage or prod with environmental variables and a tag
 #### Tag the version of wp (latest tag)
 ```
-docker tag wp docker.jgreat.me:5000/wp
+docker tag wp jgreat/wp
 ```
 #### Tag with version:
 ```
-docker tag docker.jgreat.me:5000/wp docker.jgreat.me:5000/wp:1.0.5
+docker tag jgreat/wp jgreat/wp:1.0.5
 ```
 #### Push the tag to the registry
 ```
-docker push docker.jgreat.me:5000/wp
+docker push jgreat/wp
 ```
 #### On your production/testing host:
 ```
@@ -308,7 +258,7 @@ docker run -d \
 -e MYSQL_DB=wp-prd \
 -e MYSQL_USER=wp-prd \
 -e MYSQL_PWD=t9hutiZygiukngnwB+m0x \
-docker.jgreat.me:5000/wp:1.0.5
+jgreat/wp:1.0.5
 ```
 
 ## Cleaning up
@@ -320,21 +270,23 @@ docker rm -v wp-mysql
 
 #### Remove images (all containers using the image must be removed)
 ```
-docker rmi docker.jgreat.me:5000/mysql
+docker rmi mysql
 ```
 
+**Show Images** 
 ```
 docker images 
 REPOSITORY                     TAG                 IMAGE ID            CREATED             VIRTUAL SIZE
-docker.jgreat.me:5000/wp       1.0.5               b11f325ababc        28 hours ago        334.5 MB
-docker.jgreat.me:5000/wp       latest              b11f325ababc        28 hours ago        334.5 MB
+jgreat/wp                      1.0.5               b11f325ababc        28 hours ago        334.5 MB
+jgreat/wp                      latest              b11f325ababc        28 hours ago        334.5 MB
 wp                             latest              b11f325ababc        28 hours ago        334.5 MB
-docker.jgreat.me:5000/ubuntu   14.04               c4ff7513909d        2 weeks ago         213 MB
-docker.jgreat.me:5000/ubuntu   latest              c4ff7513909d        2 weeks ago         213 MB
+ubuntu                         14.04               c4ff7513909d        2 weeks ago         213 MB
+ubuntu                         latest              c4ff7513909d        2 weeks ago         213 MB
 ```
 
+**Delete all unused images**
 ```
-docker images | grep none | awk '{print $3}'| xargs docker rmi
+docker images | awk '{print $3}'| xargs docker rmi
 Deleted: a9f968d6c5e283176ddf7cdc41398612c0013dae6d6293e61ece13912985d6df
 Deleted: 00f534926ee33d9c3b46157de9de081a6f0ebf9fafabb679d5f4fa0ea4c7cb46
 ...
