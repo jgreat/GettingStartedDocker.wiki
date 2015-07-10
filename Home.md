@@ -226,7 +226,10 @@ docker run -it --rm \
 wp
 ```
 
-#### Find Vagrant ip and show wp
+#### Find your VM IP and point your Web Browser at it.
+Varies on OS/VM.
+vagrant: `vagrant ssh ip addr`
+
 
 ## Running in stage or prod with environmental variables and a tag
 #### Tag the version of wp (latest tag)
@@ -241,7 +244,9 @@ docker tag jgreat/wp jgreat/wp:1.0.5
 ```
 docker push jgreat/wp
 ```
+
 #### On your production/testing host:
+This will live behind a local proxy.
 ```
 docker run -d \
 --publish 127.0.0.1:5000:80 \
