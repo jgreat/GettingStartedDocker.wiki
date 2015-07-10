@@ -97,15 +97,6 @@ define('DB_PASSWORD', getenv('MYSQL_PWD'));
 
 /** MySQL hostname */
 define('DB_HOST', getenv('MYSQL_HOST'));
-
-define('AUTH_KEY',         'k9>Y`y?DaH)3;,o.x@fVR{.r~B$.UiaNC]:ok`I6]>8uhM?`M8_twl{(8,nJyo4:');
-define('SECURE_AUTH_KEY',  '5xS&;v?^8{x<erjd_/xL#(1h|@V#|vt}f|vuV~qez+8Cw4UoL&TYPt[j! #l8LA5');
-define('LOGGED_IN_KEY',    'oBN-AAgENvKhG/-YcYVFCL09}k61?71Z[j+240@#`~A(AX#Bx-1,|Q>I;Fp4>MbN');
-define('NONCE_KEY',        'QI.=>Kz~ R>*0OexK]Dhb;-*0.y4]9s?Pd(@;RC(i0(+R=o3@EPr-~x+0S02%Y.B');
-define('AUTH_SALT',        'Q_tpXS&Qj/?:e|3|Dx~gc+A4Vl!>5L9IYBte|>a62|y$fI^ze/zPhM t>=/8{h{B');
-define('SECURE_AUTH_SALT', '|BYvFtQUJ.EI,+$1t[,#cpXqi:Nr`bqoCYm|@o[0_<rF.4N}l-`A:[N@+rCb;>J|');
-define('LOGGED_IN_SALT',   '+J#i+l4RBfg`B[9VMa^[<O{_qyyP{yqo;{{4VIoZ/Hq7DcN-z_B6:}+ow1jM]A%N');
-define('NONCE_SALT',       'rQ*7}Nmrku[O_ #IOBY)1xkAOg&A+o+J!9mpy nj6MeDfqd2(m+d5$kk7</>f3u-');
 ```
 
 #### Make an apache config that will overwrite the apache default 
